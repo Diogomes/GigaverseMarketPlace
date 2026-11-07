@@ -28,7 +28,7 @@ Legenda: ✅ pronto no sistema · 🟡 depende de decisão/ação do proprietár
 | ⛔ | DNS apontando; **HTTPS válido**; HTTP redireciona para HTTPS; HSTS presente | ✅ pronto (Caddy) · ⬜ verificar no domínio real |
 | ⛔ | `.env.prod` preenchido no servidor (`chmod 600`), sem valores de exemplo; nenhum segredo no Git | ⬜ — a API recusa subir com configuração insegura ✅ |
 | ⛔ | Ambiente `production` no GitHub com **revisor obrigatório**; segredos de deploy configurados | ⬜ (`DEPLOYMENT.md` §4) |
-| ⛔ | CI verde no commit a publicar (backend, frontend, E2E, segurança) | ⬜ workflows prontos ✅, **nunca executados no GitHub** |
+| ⛔ | CI verde no commit a publicar (backend, frontend, E2E, segurança) | ✅ `ci.yml` verde no GitHub em 2026-11-07 (commit `31043a0`) · ⬜ repetir no commit que for publicado |
 | | Imagens publicadas com tag `sha-…` (não `latest`), SBOM e *provenance* | ✅ `release.yml` |
 
 ## 3. Dados, backup e recuperação
