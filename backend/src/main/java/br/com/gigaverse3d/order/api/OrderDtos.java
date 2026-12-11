@@ -51,7 +51,7 @@ public final class OrderDtos {
 	public record OrderDetailView(Long number, Instant createdAt, OrderStatus status, List<OrderItemView> items,
 			BigDecimal subtotal, BigDecimal shippingTotal, BigDecimal discountTotal, BigDecimal total, String currency,
 			Order.PaymentMethod paymentMethod, Payment.Status paymentStatus, String paymentInstructions,
-			Order.ShippingMethod shippingMethod, ShippingAddressView shippingAddress, String customerNote,
+			String paymentUrl, Order.ShippingMethod shippingMethod, ShippingAddressView shippingAddress, String customerNote,
 			List<StatusChangeView> history, boolean canCancel, Integer productionDays) {
 	}
 

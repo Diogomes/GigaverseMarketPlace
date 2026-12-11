@@ -6,7 +6,13 @@ package br.com.gigaverse3d.mail;
  */
 public interface EmailSender {
 
-	record EmailMessage(String to, String subject, String textBody) {
+	/** @param replyTo endereço para "Responder" (ex.: e-mail do cliente num aviso de contato); pode ser null */
+	record EmailMessage(String to, String subject, String textBody, String replyTo) {
+
+		public EmailMessage(String to, String subject, String textBody) {
+			this(to, subject, textBody, null);
+		}
+
 	}
 
 	void send(EmailMessage message);

@@ -174,12 +174,14 @@ public class OrderService {
 		PaymentProvider.PaymentStart start = provider.start(order);
 		Payment payment = new Payment(order.getId(), provider.code(), order.getPaymentMethod(), order.getTotal());
 		payment.setProviderReference(start.providerReference());
+		payment.setCheckoutUrl(start.checkoutUrl());
 		payments.save(payment);
 
 		cart.cart().clear();
 		audit.recordAs(userId, "ORDER_PLACED", "order", order.getNumber(),
 				Map.of("total", order.getTotal(), "items", order.getItems().size(), "provider", provider.code()));
-		notifier.orderPlaced(order, start.customerInstructions());
+		notifier.orderPlaced(order, start.customerInstructions(), start.checkoutUrl());
+		notifier.adminOrderPlaced(order, provider.code());
 		return views.detail(order);
 	}
 
@@ -193,7 +195,65 @@ public class OrderService {
 			throw new ConflictException("Este pedido não pode mais ser cancelado pelo site. Fale conosco.");
 		}
 		cancel(order, userId, "Cancelado pelo cliente.");
+		notifier.adminOrderCancelledByCustomer(order);
 		return views.detail(order);
+	}
+
+	/**
+	 * Reconciliação: consulta o provedor (servidor→API, com credencial própria) e confirma o pedido se o pagamento
+	 * já foi aprovado. Chamado quando o cliente volta da página de pagamento e pelo job periódico — cobre webhooks
+	 * atrasados ou perdidos. Nada vindo do navegador é usado como prova de pagamento.
+	 */
+	@Transactional
+	public OrderDetailView syncPaymentForCustomer(Long userId, Long number) {
+		Order order = orders.findByNumberAndUserId(number, userId)
+			.orElseThrow(() -> new NotFoundException("Pedido não encontrado."));
+		syncPayment(order);
+		return views.detail(order);
+	}
+
+	/** Reconcilia pedidos aguardando pagamento de provedores com consulta ativa. Retorna quantos foram pagos. */
+	@Transactional
+	public int reconcilePending() {
+		int paid = 0;
+		for (Order order : orders.findTop100ByStatusAndCreatedAtBeforeOrderByIdAsc(OrderStatus.PENDING_PAYMENT,
+				clock.instant().minusSeconds(60))) {
+			if (syncPayment(order)) {
+				paid++;
+			}
+		}
+		return paid;
+	}
+
+	private boolean syncPayment(Order order) {
+		if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
+			return false;
+		}
+		Payment payment = payments.findByOrderIdOrderByIdDesc(order.getId()).stream().findFirst().orElse(null);
+		if (payment == null || payment.getProviderReference() == null) {
+			return false;
+		}
+		var event = providers.byCode(payment.getProvider())
+			.flatMap(p -> p.lookup(payment.getProviderReference()))
+			.filter(e -> "payment.paid".equals(e.type()) && payment.getProviderReference().equals(e.providerReference()));
+		if (event.isEmpty()) {
+			return false;
+		}
+		try {
+			confirmFromProvider(payment, event.get().amount(), event.get().providerReference());
+		}
+		catch (ConflictException e) {
+			return false; // valor divergente: já auditado; exige análise humana
+		}
+		return order.getStatus() == OrderStatus.PAID;
+	}
+
+	/** Estorno, contestação ou mediação informados pelo provedor: registra e avisa a equipe (sem ação automática). */
+	@Transactional
+	public void flagPaymentIssue(Payment payment, String eventType) {
+		Order order = orders.findById(payment.getOrderId()).orElseThrow();
+		audit.recordAs(null, "PAYMENT_ISSUE", "order", order.getNumber(), Map.of("event", eventType));
+		notifier.adminPaymentIssue(order, eventType);
 	}
 
 	// ------------------------------------------------------------------ equipe
@@ -236,6 +296,7 @@ public class OrderService {
 		audit.recordAs(actorId, "PAYMENT_CONFIRMED", "order", order.getNumber(),
 				Map.of("provider", payment.getProvider()));
 		notifier.statusChanged(order, null);
+		notifier.adminPaymentConfirmed(order, payment.getProvider());
 	}
 
 	/** Mudanças operacionais pela equipe. PAID só via confirmação de pagamento. */

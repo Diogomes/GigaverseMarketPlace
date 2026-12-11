@@ -23,6 +23,9 @@ public class MailConfig {
 			SimpleMailMessage mail = new SimpleMailMessage();
 			mail.setFrom(from);
 			mail.setTo(message.to());
+			if (message.replyTo() != null && !message.replyTo().isBlank()) {
+				mail.setReplyTo(message.replyTo());
+			}
 			mail.setSubject(message.subject());
 			mail.setText(message.textBody());
 			mailSender.send(mail);

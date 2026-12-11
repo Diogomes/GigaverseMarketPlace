@@ -84,6 +84,19 @@ public class ProductionConfigValidator implements ApplicationListener<Applicatio
 		if (!mailDisabled && from.toLowerCase(Locale.ROOT).contains(".local")) {
 			problems.add("APP_MAIL_FROM deve usar o domínio real verificado no provedor de e-mail");
 		}
+		String provider = env.getProperty("app.payments.provider", "MANUAL");
+		if ("MERCADOPAGO".equals(provider)) {
+			if (env.getProperty("app.payments.mercadopago.access-token", "").isBlank()) {
+				problems.add("MERCADOPAGO_ACCESS_TOKEN é obrigatório com APP_PAYMENTS_PROVIDER=MERCADOPAGO");
+			}
+			if (env.getProperty("app.payments.mercadopago.webhook-secret", "").isBlank()) {
+				problems.add("MERCADOPAGO_WEBHOOK_SECRET (assinatura secreta dos Webhooks) é obrigatório com "
+						+ "APP_PAYMENTS_PROVIDER=MERCADOPAGO: sem ele nenhum pagamento é confirmado automaticamente");
+			}
+		}
+		else if (!"MANUAL".equals(provider)) {
+			problems.add("APP_PAYMENTS_PROVIDER deve ser MANUAL ou MERCADOPAGO");
+		}
 		return problems;
 	}
 
@@ -98,6 +111,12 @@ public class ProductionConfigValidator implements ApplicationListener<Applicatio
 		}
 		if ("MANUAL".equals(env.getProperty("app.payments.provider", "MANUAL"))) {
 			warnings.add("pagamento MANUAL: pedidos aguardam confirmação de um administrador (D-P01)");
+		}
+		if (env.getProperty("app.notify.admin-email", "").isBlank()) {
+			warnings.add("APP_NOTIFY_ADMIN_EMAIL vazio: a loja NÃO recebe aviso de pedidos nem de perguntas");
+		}
+		if (env.getProperty("app.payments.mercadopago.access-token", "").startsWith("TEST-")) {
+			warnings.add("MERCADOPAGO_ACCESS_TOKEN é de TESTE: pagamentos não são reais");
 		}
 		if (!env.getProperty("app.bootstrap-admin.password", "").isBlank()) {
 			warnings.add("APP_BOOTSTRAP_ADMIN_PASSWORD ainda definido: remova-o do ambiente após criar o primeiro ADMIN");

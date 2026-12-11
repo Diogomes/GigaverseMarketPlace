@@ -76,7 +76,11 @@ public final class OrderControllers {
 
 		private final OrderViews views;
 
-		public AccountOrders(OrderRepository orders, OrderService service, OrderViews views) {
+		private final br.com.gigaverse3d.account.security.RateLimiter rateLimiter;
+
+		public AccountOrders(OrderRepository orders, OrderService service, OrderViews views,
+				br.com.gigaverse3d.account.security.RateLimiter rateLimiter) {
+			this.rateLimiter = rateLimiter;
 			this.orders = orders;
 			this.service = service;
 			this.views = views;
@@ -116,6 +120,14 @@ public final class OrderControllers {
 			return orders.findByNumberAndUserId(number, CurrentUser.requireId())
 				.map(views::detail)
 				.orElseThrow(() -> new NotFoundException("Pedido não encontrado."));
+		}
+
+		@Operation(summary = "Confere no provedor se o pagamento do meu pedido já foi aprovado (volta do checkout)")
+		@PostMapping("/{number}/payment-sync")
+		public OrderDetailView paymentSync(@PathVariable Long number) {
+			Long userId = CurrentUser.requireId();
+			rateLimiter.check("payment-sync:user:" + userId, 20, java.time.Duration.ofMinutes(10));
+			return service.syncPaymentForCustomer(userId, number);
 		}
 
 		@Operation(summary = "Cancela meu pedido enquanto aguarda pagamento")

@@ -51,8 +51,10 @@ public class OrderViews {
 					i.getUnitPrice(), i.getQuantity(), i.getLineTotal());
 		}).toList();
 		Payment payment = payments.findByOrderIdOrderByIdDesc(order.getId()).stream().findFirst().orElse(null);
-		String instructions = order.getStatus() == OrderStatus.PENDING_PAYMENT && payment != null
+		boolean pending = order.getStatus() == OrderStatus.PENDING_PAYMENT && payment != null;
+		String instructions = pending
 				? providers.byCode(payment.getProvider()).map(p -> p.instructions(order)).orElse(null) : null;
+		String paymentUrl = pending && payment.getStatus() == Payment.Status.PENDING ? payment.getCheckoutUrl() : null;
 		ShippingAddress a = order.getShippingAddress();
 		ShippingAddressView address = a == null || a.postalCode() == null ? null
 				: new ShippingAddressView(a.recipientName(), a.postalCode(), a.street(), a.number(), a.complement(),
@@ -62,7 +64,7 @@ public class OrderViews {
 		return new OrderDetailView(order.getNumber(), order.getCreatedAt(), order.getStatus(), items,
 				order.getSubtotal(), order.getShippingTotal(), order.getDiscountTotal(), order.getTotal(),
 				order.getCurrency(), order.getPaymentMethod(), payment == null ? null : payment.getStatus(),
-				instructions, order.getShippingMethod(), address, order.getCustomerNote(),
+				instructions, paymentUrl, order.getShippingMethod(), address, order.getCustomerNote(),
 				order.getHistory().stream().map(h -> new StatusChangeView(h.getToStatus(), h.getCreatedAt(), h.getReason()))
 					.toList(),
 				order.getStatus().customerMayCancel(), productionDays);

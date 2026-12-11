@@ -11,3 +11,8 @@
 	}
 	reverse_proxy web:8080
 }
+
+# www → domínio principal (certificado emitido automaticamente para os dois nomes)
+www.{$SITE_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}

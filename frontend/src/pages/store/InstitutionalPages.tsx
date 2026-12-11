@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useCategories } from '../../api/catalog'
 import { InstagramLink } from '../../components/InstagramLink'
+import { ContactForm } from '../../components/store/ContactForm'
 import { demoCategoryImage } from '../../data/store'
 import { categoryImage } from '../../lib/images'
 import { usePageMeta } from '../../lib/seo'
@@ -52,9 +53,11 @@ export function ContactPage() {
   return (
     <Article title="Contato" description="Fale com a Gigaverse3D.">
       <p>
-        Por enquanto, o atendimento é feito pelo Instagram. Os canais oficiais de e-mail e WhatsApp serão publicados
-        aqui assim que definidos.
+        Tem alguma dúvida sobre um produto, prazo ou projeto personalizado? Mande sua pergunta pelo formulário abaixo —
+        a mensagem chega direto para a nossa equipe e respondemos no seu e-mail.
       </p>
+      <ContactForm />
+      <p>Se preferir, fale com a gente também pelo Instagram:</p>
       <InstagramLink />
     </Article>
   )
@@ -65,13 +68,13 @@ export function FaqPage() {
     <Article title="Perguntas frequentes" description="Pagamento, entrega, prazos e cancelamento.">
       <h2>Quais formas de pagamento são aceitas?</h2>
       <p>
-        PIX e cartão. Depois do pedido, enviamos a chave PIX ou um link de pagamento seguro para o seu e-mail. Nenhum
-        dado de cartão é digitado neste site.
+        PIX e cartão (crédito em até 12x ou débito). Ao confirmar o pedido, você é levado à página segura do Mercado
+        Pago para pagar. Nenhum dado de cartão é digitado ou armazenado neste site.
       </p>
       <h2>Quando meu pedido é confirmado?</h2>
       <p>
-        Quando a equipe confere o pagamento. Pedidos sem pagamento identificado em até 72 horas são cancelados
-        automaticamente e os itens voltam ao estoque.
+        Automaticamente, assim que o Mercado Pago aprova o pagamento (no PIX, em poucos instantes). Pedidos sem
+        pagamento identificado em até 72 horas são cancelados automaticamente e os itens voltam ao estoque.
       </p>
       <h2>Como funciona a entrega?</h2>
       <p>

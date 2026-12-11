@@ -40,7 +40,7 @@ import tools.jackson.databind.json.JsonMapper;
 class SecurityHardeningTest extends PostgresIntegrationTest {
 
 	/** Rotas abertas de propósito (ver SecurityConfig). Qualquer outra rota da API exige sessão. */
-	private static final Pattern PUBLIC = Pattern.compile("^/api/v1/(public/.*|payments/webhooks/.*|"
+	private static final Pattern PUBLIC = Pattern.compile("^/api/v1/(public/.*|payments/webhooks/.*|contact|"
 			+ "auth/(csrf|me|login|register|password/forgot|password/reset))$");
 
 	@Autowired

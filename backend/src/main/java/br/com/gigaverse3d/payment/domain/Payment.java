@@ -53,6 +53,9 @@ public class Payment extends TimestampedEntity {
 	@Column(name = "provider_reference", length = 120)
 	private String providerReference;
 
+	@Column(name = "checkout_url", length = 500)
+	private String checkoutUrl;
+
 	@Column(name = "card_brand", length = 20)
 	private String cardBrand;
 
@@ -99,6 +102,14 @@ public class Payment extends TimestampedEntity {
 
 	public void setProviderReference(String providerReference) {
 		this.providerReference = providerReference;
+	}
+
+	public void setCheckoutUrl(String checkoutUrl) {
+		this.checkoutUrl = checkoutUrl;
+	}
+
+	public String getCheckoutUrl() {
+		return checkoutUrl;
 	}
 
 	public Long getId() {

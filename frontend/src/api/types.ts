@@ -103,6 +103,8 @@ export type OrderDetail = {
   paymentMethod: PaymentMethod
   paymentStatus: 'PENDING' | 'AUTHORIZED' | 'PAID' | 'FAILED' | 'CANCELLED' | 'REFUNDED' | null
   paymentInstructions: string | null
+  /** página de pagamento do provedor (Mercado Pago) enquanto o pedido aguarda pagamento */
+  paymentUrl?: string | null
   shippingMethod: ShippingMethod
   shippingAddress: {
     recipientName: string

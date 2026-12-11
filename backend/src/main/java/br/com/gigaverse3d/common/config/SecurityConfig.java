@@ -59,7 +59,7 @@ public class SecurityConfig {
 						"/sitemap.xml")
 				.permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register",
-						"/api/v1/auth/password/forgot", "/api/v1/auth/password/reset")
+						"/api/v1/auth/password/forgot", "/api/v1/auth/password/reset", "/api/v1/contact")
 				.permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/v1/payments/webhooks/**").permitAll()
 				// Confirmar pagamento e excluir: somente ADMIN.

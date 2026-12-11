@@ -42,6 +42,9 @@ public class PaymentWebhookController {
 
 	private static final Logger log = LoggerFactory.getLogger(PaymentWebhookController.class);
 
+	private static final java.util.Set<String> ALERT_TYPES = java.util.Set.of("payment.refunded",
+			"payment.charged_back", "payment.in_mediation");
+
 	private final PaymentProviders providers;
 
 	private final PaymentRepository payments;
@@ -66,7 +69,11 @@ public class PaymentWebhookController {
 			.collect(Collectors.toMap(h -> h.toLowerCase(Locale.ROOT), request::getHeader, (a, b) -> a));
 		WebhookEvent event;
 		try {
-			event = p.verifyWebhook(headers, body).orElseThrow(() -> new NotFoundException("Provedor sem webhooks."));
+			Map<String, String> query = request.getParameterMap().entrySet().stream()
+				.filter(e -> e.getValue().length > 0)
+				.collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue()[0]));
+			event = p.verifyWebhook(headers, query, body)
+				.orElseThrow(() -> new NotFoundException("Provedor sem webhooks."));
 		}
 		catch (InvalidWebhookSignatureException e) {
 			log.warn("Webhook de pagamento com assinatura inválida (provedor {})", p.code());
@@ -79,6 +86,11 @@ public class PaymentWebhookController {
 			payments.findByProviderAndProviderReference(p.code(), event.providerReference())
 				.ifPresentOrElse(payment -> orders.confirmFromProvider(payment, event.amount(), event.providerReference()),
 						() -> log.warn("Webhook para pagamento desconhecido (provedor {})", p.code()));
+		}
+		else if (ALERT_TYPES.contains(event.type()) && event.providerReference() != null) {
+			// estorno, contestação (chargeback) ou mediação: avisa a equipe, que decide o que fazer
+			payments.findByProviderAndProviderReference(p.code(), event.providerReference())
+				.ifPresent(payment -> orders.flagPaymentIssue(payment, event.type()));
 		}
 		return ResponseEntity.status(HttpStatus.OK).build();
 	}

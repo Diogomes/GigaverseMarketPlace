@@ -21,7 +21,12 @@ Nunca versionar `.env`/`.env.prod`. Em produção, usar o secret manager da hosp
 
 | Variável | Obrigatória | Padrão | Descrição |
 |---|---|---|---|
-| `APP_PAYMENTS_PROVIDER` | não | `MANUAL` | Provedor de pagamento. Só `MANUAL` existe (pedido aguarda confirmação do admin); gateway real depende de D-P01 |
+| `APP_PAYMENTS_PROVIDER` | não | `MANUAL` | `MANUAL` (admin confirma) ou `MERCADOPAGO` (Checkout Pro: PIX e cartão na página do Mercado Pago, confirmação automática) |
+| `MERCADOPAGO_ACCESS_TOKEN` | **sim com `MERCADOPAGO`** | — | Access Token (Suas integrações → Credenciais). `TEST-...` em homologação, `APP_USR-...` em produção. **Segredo** |
+| `MERCADOPAGO_WEBHOOK_SECRET` | **sim com `MERCADOPAGO`** | — | "Assinatura secreta" de Webhooks → Configurar notificações; valida o header `x-signature`. **Segredo** |
+| `MERCADOPAGO_STATEMENT_DESCRIPTOR` | não | `GIGAVERSE3D` | Nome que aparece na fatura do cartão |
+| `APP_NOTIFY_ADMIN_EMAIL` | recomendado | — | E-mail da loja que recebe avisos de **novo pedido**, **pagamento confirmado**, cancelamento, estorno/contestação e **perguntas do formulário de contato** |
+| `APP_CONTACT_DAILY_LIMIT` | não | `40` | Teto diário de mensagens do formulário de contato (protege a cota do provedor de e-mail) |
 | `APP_ORDERS_PENDING_EXPIRATION` | não | `PT72H` | Prazo (ISO-8601) para pedido não pago expirar e devolver o estoque |
 | `APP_SHIPPING_PICKUP_ENABLED` | não | `true` | Oferece retirada no checkout |
 | `APP_SHIPPING_ZONES_<n>_*` (`NAME`, `FROM_POSTAL_CODE`, `TO_POSTAL_CODE`, `PRICE`, `MIN_DAYS`, `MAX_DAYS`) | não | nenhuma | Faixas de entrega por intervalo de CEP (vale a primeira que casar). **Sem faixas, só a retirada é oferecida.** O perfil `dev` traz valores **fictícios** (PE 15,00 · Nordeste 25,00 · demais 39,00) que não valem em produção (D-P02) |

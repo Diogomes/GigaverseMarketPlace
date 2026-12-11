@@ -83,8 +83,20 @@ app:
     password: ${APP_BOOTSTRAP_ADMIN_PASSWORD:}
     name: ${APP_BOOTSTRAP_ADMIN_NAME:Administrador}
   payments:
-    # MANUAL até a escolha do gateway (D-P01): nenhuma cobrança automática nem coleta de cartão.
+    # MANUAL (equipe confirma) ou MERCADOPAGO (Checkout Pro: o cliente paga na página do Mercado Pago).
     provider: ${APP_PAYMENTS_PROVIDER:MANUAL}
+    mercadopago:
+      # Credenciais de PRODUÇÃO ou de TESTE do painel "Suas integrações" — nunca versionar.
+      access-token: ${MERCADOPAGO_ACCESS_TOKEN:}
+      # "Assinatura secreta" de Webhooks > Configurar notificações (valida o header x-signature).
+      webhook-secret: ${MERCADOPAGO_WEBHOOK_SECRET:}
+      statement-descriptor: ${MERCADOPAGO_STATEMENT_DESCRIPTOR:GIGAVERSE3D}
+  # Avisos para a loja: novo pedido, pagamento confirmado, perguntas do formulário de contato.
+  notify:
+    admin-email: ${APP_NOTIFY_ADMIN_EMAIL:}
+  contact:
+    # teto diário de mensagens do formulário (protege a cota do provedor de e-mail)
+    daily-limit: ${APP_CONTACT_DAILY_LIMIT:40}
   orders:
     pending-expiration: ${APP_ORDERS_PENDING_EXPIRATION:PT72H}
     expiration-check-interval: PT15M

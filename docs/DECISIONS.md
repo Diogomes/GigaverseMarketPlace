@@ -134,14 +134,14 @@ O logo oficial tem fundo preto opaco. Até existir versão transparente (D-P09),
 
 | ID | Pergunta | Necessária até | Padrão seguro enquanto pendente |
 |---|---|---|---|
-| D-P01 | **Gateway de pagamento**: Mercado Pago, PagSeguro, Stripe, Asaas, Pagar.me? — ✅ *Meios decididos em 2026-10-27: **PIX e cartão**.* Gateway ainda pendente | Fase 06 (adapter real) / 12 | Pedido "Aguardando pagamento", confirmado só por admin; nenhum dado de cartão coletado até haver gateway |
+| D-P01 | **Gateway de pagamento** — ✅ *Decidido em 2026-12-11: **Mercado Pago Checkout Pro** (PIX e cartão; cliente paga na página do MP; webhook assinado + consulta à API + reconciliação periódica).* | Fase 12 | `APP_PAYMENTS_PROVIDER=MANUAL` continua disponível |
 | D-P02 | **Frete**: Melhor Envio, Correios direto, transportadora, retirada local, entrega própria? — ✅ *CEP de origem decidido em 2026-10-27: **53625-816**.* Provedor pendente | Fase 06 | Frete por tabela fixa configurável + retirada |
-| D-P03 | **Hospedagem**: VPS (ex.: Hetzner, DigitalOcean), PaaS (Render, Railway, Fly.io), cloud (AWS/GCP)? Orçamento mensal? | Fase 12 | Imagens Docker portáveis |
+| D-P03 | **Hospedagem** — ✅ *Decidido em 2026-12-11: **Oracle Cloud Always Free** (VM Ampere A1, `docker-compose.prod.yml`), custo zero.* | Fase 12 | Imagens Docker portáveis |
 | D-P04 | **Armazenamento de imagens** em produção (S3, Cloudflare R2, Backblaze B2…)? | Fase 12 | Adapter local em dev |
-| D-P05 | **E-mail transacional**: Resend, Amazon SES, Brevo, SendGrid? Remetente/domínio? | Fase 12 | E-mails apenas logados/capturados localmente |
+| D-P05 | **E-mail transacional** — ✅ *Decidido em 2026-12-11: **Resend** via SMTP (grátis até 100/dia), remetente `nao-responda@gigaverse3d.com.br`; avisos à loja em `APP_NOTIFY_ADMIN_EMAIL`.* | Fase 12 | — |
 | D-P06 | **Política de troca, devolução e cancelamento** (prazos, quem paga frete, exceções) | Fase 06/07 | Regras configuráveis; cancelamento só antes de "Em produção"; texto marcado como rascunho |
 | D-P07 | **Política de privacidade e termos** (revisão jurídica, LGPD, encarregado/DPO) | Fase 10 | Textos rascunho claramente identificados |
-| D-P08 | **Domínio próprio** (já registrado? qual?) | Fase 12 | — |
+| D-P08 | **Domínio próprio** — ✅ *Decidido em 2026-12-11: **gigaverse3d.com.br** (Registro.br, R$ 40/ano).* | Fase 12 | — |
 | D-P09 | **Logo** em fundo transparente/SVG e versão horizontal; favicon | Fase 07 | Logo atual em contêiner escuro |
 | D-P10 | **Produtos personalizados**: cliente envia arquivo STL/imagem? Orçamento antes do pagamento? Prazo de produção? Sinal/adiantamento? | Fase 04/06 | Tipo "personalizado" exige contato/orçamento; sem upload de arquivos de cliente até definição |
 | D-P11 | **Dados fiscais**: emissão de NF-e, CNPJ/MEI, regime? | Fase 12 | Fora do escopo; registrar como pendência de lançamento |

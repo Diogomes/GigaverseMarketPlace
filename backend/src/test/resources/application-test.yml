@@ -1,4 +1,6 @@
 app:
+  notify:
+    admin-email: loja@exemplo.com
   orders:
     expiration-job-enabled: false
   shipping:

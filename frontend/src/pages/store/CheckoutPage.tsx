@@ -12,6 +12,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { Notice } from '../../components/ui/Notice'
 import { Card, PageHeader } from '../../components/ui/PageHeader'
 import { apiGet, apiSend, ApiError } from '../../lib/api'
+import { isTrustedPaymentUrl } from '../../lib/payment'
 import { cn } from '../../lib/cn'
 import { formatPrice } from '../../lib/format'
 import { usePageMeta } from '../../lib/seo'
@@ -84,6 +85,11 @@ export function CheckoutPage() {
       )
       setIdempotencyKey(newKey())
       await queryClient.invalidateQueries({ queryKey: CART_KEY })
+      if (order.paymentUrl && isTrustedPaymentUrl(order.paymentUrl)) {
+        // pagamento na página do provedor (Mercado Pago); a volta cai em /conta/pedidos/:numero
+        window.location.assign(order.paymentUrl)
+        return
+      }
       navigate(`/conta/pedidos/${order.number}?novo=1`, { replace: true })
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
@@ -253,7 +259,7 @@ export function CheckoutPage() {
               <QrCode aria-hidden className="mt-0.5 size-5 text-accent" />
               <span>
                 <span className="block font-medium">PIX</span>
-                <span className="text-sm text-fg-muted">Enviamos a chave PIX por e-mail após o pedido.</span>
+                <span className="text-sm text-fg-muted">QR Code ou copia-e-cola, logo após confirmar o pedido.</span>
               </span>
             </label>
             <label className={optionClass(payment === 'CARD')}>
@@ -267,13 +273,15 @@ export function CheckoutPage() {
               <CreditCard aria-hidden className="mt-0.5 size-5 text-accent" />
               <span>
                 <span className="block font-medium">Cartão</span>
-                <span className="text-sm text-fg-muted">Enviamos um link de pagamento seguro por e-mail.</span>
+                <span className="text-sm text-fg-muted">
+                  Crédito em até 12x ou débito, em página segura de pagamento.
+                </span>
               </span>
             </label>
           </fieldset>
           <p className="mt-3 text-xs text-fg-muted">
-            Nenhum dado de cartão é digitado ou armazenado neste site. O pedido é confirmado quando a equipe conferir o
-            pagamento.
+            Você paga na página segura do Mercado Pago: nenhum dado de cartão é digitado ou armazenado neste site. O
+            pedido é confirmado assim que o pagamento for aprovado.
           </p>
         </Card>
 

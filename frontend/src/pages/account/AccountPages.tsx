@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Check, ChevronLeft, ChevronRight, MapPin, Package, PartyPopper, Plus, Star, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useAddressActions, useAddresses, useMyOrder, useMyOrders } from '../../api/account'
-import type { Address } from '../../api/types'
+import type { Address, OrderDetail } from '../../api/types'
 import { useAuth } from '../../auth/AuthProvider'
 import { AddressForm } from '../../components/account/AddressForm'
 import { InstagramLink } from '../../components/InstagramLink'
@@ -19,6 +19,7 @@ import { Card, PageHeader } from '../../components/ui/PageHeader'
 import { apiSend, ApiError } from '../../lib/api'
 import { cn } from '../../lib/cn'
 import { formatDateTime, formatPrice } from '../../lib/format'
+import { isTrustedPaymentUrl } from '../../lib/payment'
 import { usePageMeta } from '../../lib/seo'
 import { NotFoundPage } from '../PlaceholderPage'
 
@@ -182,6 +183,35 @@ export function AccountOrderDetailPage() {
   const [message, setMessage] = useState<string | null>(null)
   usePageMeta(`Pedido #${number}`)
 
+  // Voltou da página de pagamento: pede ao servidor para conferir no Mercado Pago (o navegador nunca confirma
+  // nada sozinho). Tenta algumas vezes porque a aprovação do PIX/cartão pode levar alguns segundos.
+  const returnedFromPayment = params.has('pagamento')
+  const pending = order?.status === 'PENDING_PAYMENT'
+  const syncStarted = useRef(false)
+  useEffect(() => {
+    if (!returnedFromPayment || !pending || syncStarted.current) return
+    syncStarted.current = true
+    const timers = [0, 5000, 15000, 30000].map((delay) =>
+      window.setTimeout(async () => {
+        const current = queryClient.getQueryData<OrderDetail>(['account', 'order', number])
+        if (current && current.status !== 'PENDING_PAYMENT') return
+        try {
+          const updated = await apiSend<OrderDetail>(
+            'POST',
+            `/api/v1/account/orders/${encodeURIComponent(number)}/payment-sync`,
+          )
+          queryClient.setQueryData(['account', 'order', number], updated)
+          if (updated.status !== 'PENDING_PAYMENT') {
+            await queryClient.invalidateQueries({ queryKey: ['account', 'orders'] })
+          }
+        } catch {
+          // silencioso: o webhook e a reconciliação periódica do servidor cobrem a confirmação
+        }
+      }, delay),
+    )
+    return () => timers.forEach((t) => window.clearTimeout(t))
+  }, [returnedFromPayment, pending, number, queryClient])
+
   if (isPending) return <Loading />
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />
   if (!order) return <LoadError />
@@ -222,6 +252,17 @@ export function AccountOrderDetailPage() {
         <Card className="border-amber-500/40">
           <h2 className="font-semibold">Pagamento — {order.paymentMethod === 'PIX' ? 'PIX' : 'Cartão'}</h2>
           <p className="mt-2 text-sm text-fg-muted">{order.paymentInstructions}</p>
+          {returnedFromPayment && (
+            <p className="mt-2 text-sm" role="status">
+              Conferindo o seu pagamento com o Mercado Pago… se você já pagou, esta página atualiza sozinha em
+              instantes.
+            </p>
+          )}
+          {order.paymentUrl && isTrustedPaymentUrl(order.paymentUrl) && (
+            <a href={order.paymentUrl} className={cn(buttonClass('primary', 'md'), 'mt-4')} rel="noopener">
+              Pagar agora
+            </a>
+          )}
           <p className="mt-2 text-xs text-fg-muted">
             Pedidos sem pagamento identificado em até 72 horas são cancelados automaticamente.
           </p>
